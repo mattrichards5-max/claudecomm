@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aspire Communications — Bore Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #070d1a;
+    --surface: #0d1829;
+    --surface2: #111f35;
+    --border: #1e3050;
+    --accent: #0071e3;
+    --accent-glow: rgba(0,113,227,0.3);
+    --orange: #f57c2b;
+    --orange-glow: rgba(245,124,43,0.3);
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e8f0fe;
+    --muted: #6b8cba;
+    --sky: #38bdf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,113,227,0.2);
+  }
+
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .brand-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  .brand-name span { color: var(--accent); }
+
+  .brand-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .brand-app {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    margin-left: 12px;
+    align-self: center;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+
+  /* PANELS */
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; }
+
+  /* PROJECT INFO */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    width: 100%;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  select option { background: var(--surface2); }
+
+  /* SECTION HEADERS */
+  .section-header {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--sky);
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+  }
+
+  .section-header::before {
+    content: '';
+    width: 4px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #0060c7; transform: translateY(-1px); }
+
+  .btn-success {
+    background: var(--orange);
+    color: #fff;
+  }
+
+  .btn-success:hover { background: #d96b1e; }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+
+  .btn-danger:hover { background: rgba(248,81,73,0.1); }
+
+  /* ROD TABLE */
+  .rod-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  .rod-table th {
+    background: var(--surface);
+    padding: 8px 6px;
+    text-align: left;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .rod-table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .rod-table tr:hover td { background: rgba(0,113,227,0.05); }
+
+  .rod-table input {
+    padding: 5px 6px;
+    font-size: 0.78rem;
+    border-radius: 4px;
+    min-width: 60px;
+  }
+
+  .rod-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--orange);
+    text-align: center;
+    min-width: 36px;
+  }
+
+  .rod-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--blue);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .eop-badge {
+    background: rgba(248,81,73,0.15);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .rod-badge {
+    background: rgba(245,166,35,0.15);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .stat-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--orange);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ADD ROD FORM */
+  .add-rod-form {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .form-row .field-group { flex: 1; min-width: 80px; }
+
+  .photo-upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    color: var(--sky);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .photo-upload-btn:hover {
+    border-color: var(--accent);
+    background: rgba(0,113,227,0.08);
+    color: var(--text);
+  }
+
+  .photo-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: block;
+  }
+
+  /* EXPORT */
+  .export-email-card {
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+
+  .export-email-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .export-email-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+    width: 40px;
+    text-align: center;
+  }
+
+  .export-downloads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .export-dl-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .export-dl-card:hover { border-color: var(--accent); }
+
+  .export-dl-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .export-dl-label { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; color: var(--text); text-transform: uppercase; }
+  .export-dl-sub { font-size: 0.62rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    padding: 10px 20px;
+    border-radius: 20px;
+    z-index: 999;
+    transition: transform 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* PROFILE CROSS-SECTION */
+  .profile-canvas {
+    width: 100%;
+    height: 200px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* SCROLLABLE TABLE */
+  .table-scroll { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+
+  .depth-fill {
+    color: var(--sky);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+
+  /* PIPE MULTI-SELECT */
+  .pipe-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .pipe-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .pipe-opt:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .pipe-opt input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 3px;
+  }
+
+  .pipe-opt:has(input:checked) {
+    background: rgba(0,113,227,0.15);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* PHOTO */
+  .photo-upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 9px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    width: 100%;
+  }
+
+  .photo-upload-btn:hover {
+    background: var(--accent-glow);
+    border-style: solid;
+  }
+
+  .photo-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  /* LINE ITEMS */
+  .li-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--orange);
+    white-space: nowrap;
+  }
+
+  .li-desc {
+    font-size: 0.78rem;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .li-uom {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--sky);
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .li-qty {
+    width: 80px !important;
+    text-align: right;
+    padding: 5px 8px !important;
+    font-size: 0.85rem !important;
+    border-radius: 5px !important;
+  }
+
+  .li-qty:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+
+  /* BORE SELECTOR */
+  .bore-selector-wrap {
+    margin-bottom: 12px;
+  }
+
+  #bore-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .bore-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Rajdhani', sans-serif;
+    white-space: nowrap;
+  }
+
+  .bore-tab:hover { border-color: var(--accent); color: var(--text); }
+
+  .bore-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .bore-tab-count {
+    font-size: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 1px 6px;
+  }
+
+  .bore-tab.active .bore-tab-count { background: rgba(0,0,0,0.2); }
+
+  .bore-tab-actions {
+    display: flex;
+    gap: 4px;
+    margin-left: 2px;
+  }
+
+  .bore-tab-actions span {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    padding: 0 2px;
+    border-radius: 3px;
+    line-height: 1;
+  }
+
+  .bore-tab-actions span:hover { opacity: 1; background: rgba(255,255,255,0.2); }
+
+  .bore-add-btn {
+    border-style: dashed !important;
+    color: var(--green) !important;
+    border-color: var(--green) !important;
+    background: transparent !important;
+  }
+
+  .bore-add-btn:hover { background: rgba(34,197,94,0.1) !important; }
+
+  /* BORE DIVIDER IN TABLE */
+  .bore-divider td {
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding: 6px 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: var(--sky);
+    text-transform: uppercase;
+  }
+
+  .bore-lf-highlight {
+    background: rgba(245,124,43,0.15);
+    border: 1px solid var(--orange);
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: var(--orange);
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  /* EXPORT BORE SECTION */
+  .export-bore-section {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .export-bore-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .export-bore-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--sky);
+    text-transform: uppercase;
+  }
+
+  .no-data {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 20px;
+    font-style: italic;
+  }
+
+  /* BOM */
+  .bom-conduit-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+
+  .bom-conduit-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--orange);
+  }
+
+  .bom-conduit-lf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .bom-conduit-rods {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .bom-structure-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .bom-structure-card:has(.closeout-complete) {
+    border-color: var(--green);
+  }
+
+  .bom-structure-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bom-structure-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: var(--sky);
+    white-space: nowrap;
+  }
+
+  .bom-closeout-badge {
+    font-size: 0.6rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-open { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid var(--red); }
+  .badge-done { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid var(--green); }
+
+  .bom-photo-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .bom-photo-slot {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .bom-photo-slot.has-photo {
+    border-color: var(--green);
+    border-style: solid;
+    padding: 4px;
+  }
+
+  .bom-photo-slot:hover { border-color: var(--accent); background: rgba(0,113,227,0.05); }
+
+  .bom-photo-slot img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 5px;
+    display: block;
+  }
+
+  .bom-photo-label {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .bom-before-label { color: var(--orange); }
+  .bom-after-label  { color: var(--green); }
+
+  .bom-photo-clear {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bom-structure-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* AS-BUILT EDITOR */
+  .asbuilt-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface2);
+    margin-bottom: 16px;
+  }
+
+  .asbuilt-upload-zone:hover {
+    border-color: var(--accent);
+    background: rgba(0,113,227,0.05);
+  }
+
+  .asbuilt-upload-zone.drag-over {
+    border-color: var(--orange);
+    background: rgba(245,124,43,0.08);
+  }
+
+  .ab-upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .ab-upload-text { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 2px; color: var(--text); text-transform: uppercase; }
+  .ab-upload-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  .ab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .ab-tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ab-tool-group + .ab-tool-group {
+    border-left: 1px solid var(--border);
+    padding-left: 10px;
+    margin-left: 2px;
+  }
+
+  .ab-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    min-width: 52px;
+  }
+
+  .ab-tool:hover { border-color: var(--accent); color: var(--text); }
+  .ab-tool.active { background: rgba(0,113,227,0.2); border-color: var(--accent); color: var(--sky); }
+
+  .ab-tool-icon { font-size: 1.1rem; line-height: 1; }
+  .ab-tool-label { font-size: 0.55rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+
+  .ab-color-row { display: flex; gap: 5px; align-items: center; }
+
+  .ab-color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s;
+    outline: none;
+  }
+
+  .ab-color-swatch:hover { transform: scale(1.25); }
+  .ab-color-swatch.active { border-color: #fff; transform: scale(1.2); }
+
+  .ab-size-row { display: flex; gap: 6px; align-items: center; }
+
+  .ab-action-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .ab-action-btn:hover { border-color: var(--accent); color: var(--text); }
+  .ab-action-save { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ab-action-save:hover { background: #0060c7; color: #fff; }
+
+  .ab-canvas-wrap {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    background: #1a1a2e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 65vh;
+  }
+
+  .ab-canvas-wrap canvas {
+    position: absolute;
+    top: 0; left: 0;
+    display: block;
+  }
+
+  #ab-bg-canvas { position: relative; }
+  #ab-draw-canvas { cursor: crosshair; }
+
+  #ab-text-input {
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--orange);
+    border-radius: 4px;
+    color: var(--orange);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 4px 8px;
+    width: 160px;
+    outline: none;
+  }
+
+  .ab-page-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .ab-page-nav button {
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+
+  .ab-page-nav button:disabled { opacity: 0.3; cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:0;">
+    <div class="header-brand">
+      <div class="brand-name">Aspire <span>Comm</span></div>
+      <div class="brand-sub">Everything Fiber</div>
+    </div>
+    <div class="brand-app">Bore Log</div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--muted); text-align:right; line-height:1.6;">
+    <div id="hdr-project" style="color:var(--text);">NO PROJECT</div>
+    <div id="hdr-date" style="color:var(--orange);"></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('project')">📋 Project</div>
+  <div class="tab" onclick="switchTab('rods')">📏 Rod Log</div>
+  <div class="tab" onclick="switchTab('lineitems')">📦 Line Items</div>
+  <div class="tab" onclick="switchTab('bom')">🧾 BOM</div>
+  <div class="tab" onclick="switchTab('profile')">📊 Profile</div>
+  <div class="tab" onclick="switchTab('asbuilt')">🗺 As-Built</div>
+  <div class="tab" onclick="switchTab('export')">📤 Export</div>
+</div>
+
+<!-- PROJECT TAB -->
+<div class="panel active" id="panel-project">
+  <div class="section-header">Project Information</div>
+  <div class="grid-2" style="gap:12px;">
+    <div class="field-group">
+      <label>Project Name / Job #</label>
+      <input type="text" id="proj-name" placeholder="e.g. HWY-22 Gas Crossing" oninput="updateHeader()">
+    </div>
+    <div class="field-group">
+      <label>Date</label>
+      <input type="date" id="proj-date" oninput="updateHeader()">
+    </div>
+  </div>
+  <div class="grid-2" style="gap:12px; margin-top:12px;">
+    <div class="field-group">
+      <label>Contractor</label>
+      <input type="text" id="proj-contractor" placeholder="Company name">
+    </div>
+    <div class="field-group">
+      <label>Inspector / Operator</label>
+      <input type="text" id="proj-operator" placeholder="Name">
+    </div>
+  </div>
+  <div class="grid-2" style="gap:12px; margin-top:12px;">
+    <div class="field-group">
+      <label>Customer Name</label>
+      <input type="text" id="proj-customer" placeholder="e.g. AT&T, Comcast, City of Tampa">
+    </div>
+    <div class="field-group">
+      <label>Bore Machine</label>
+      <input type="text" id="proj-machine" placeholder="e.g. Vermeer D24x40">
+    </div>
+  </div>
+  <div class="grid-2" style="gap:12px; margin-top:12px;">
+    <div class="field-group">
+      <label>Rod Length (ft)</label>
+      <input type="number" id="proj-rod-len" value="10" min="1">
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:24px">Soil / Conditions</div>
+  <div class="grid-2" style="gap:12px;">
+    <div class="field-group">
+      <label>Soil Type</label>
+      <select id="proj-soil">
+        <option>Clay</option>
+        <option>Sand</option>
+        <option>Gravel</option>
+        <option>Rock</option>
+        <option>Mixed</option>
+        <option>Loam</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>Weather</label>
+      <select id="proj-weather">
+        <option>Clear</option>
+        <option>Cloudy</option>
+        <option>Rain</option>
+        <option>Wind</option>
+        <option>Hot</option>
+        <option>Cold</option>
+      </select>
+    </div>
+  </div>
+  <div class="field-group" style="margin-top:12px;">
+    <label>Notes</label>
+    <textarea id="proj-notes" rows="3" placeholder="Additional project notes, permits, contacts..."></textarea>
+  </div>
+</div>
+
+<!-- LINE ITEMS TAB -->
+<div class="panel" id="panel-lineitems">
+  <div class="section-header">Line Items — Tillman</div>
+  <div style="font-size:0.72rem; color:var(--muted); margin-bottom:14px;">Enter quantities for work performed. Totals update automatically.</div>
+
+  <div class="table-scroll">
+    <table class="rod-table" id="li-table">
+      <thead>
+        <tr>
+          <th style="min-width:80px;">Code</th>
+          <th style="min-width:260px;">Description</th>
+          <th style="min-width:60px;">UOM</th>
+          <th style="min-width:80px;">Qty</th>
+        </tr>
+      </thead>
+      <tbody id="li-tbody">
+        <tr><td class="li-code">TCBDB2</td><td class="li-desc">Place Buried - directional bore - standard – up to 4.0" outside diameter bundle</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCBDB2" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCBHD5</td><td class="li-desc">Place Buried - 25" through 36" cover - hand dig</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCBHD5" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCBHD6</td><td class="li-desc">Place Buried - 37" through 48" cover - hand dig</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCBHD6" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCBHD7</td><td class="li-desc">Place Buried - add'l depth in 6" increments - hand dig</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCBHD7" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCBMB1</td><td class="li-desc">Place Buried - missile bore - up to 4.0" outside diameter bundle</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCBMB1" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCM8</td><td class="li-desc">Maintain Buried - dig and backfill splice pit up to 30 cu. ft.</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCM8" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB17</td><td class="li-desc">Place Buried - concrete in 6" depth increments</td><td class="li-uom">SQ.FT.</td><td><input type="number" class="li-qty" data-code="TCMB17" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB2</td><td class="li-desc">Place Buried - flowerpot</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB2" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB3A</td><td class="li-desc">Place Buried - handhole 13x24x18</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB3A" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB3B</td><td class="li-desc">Place Buried - handhole 17x30x24</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB3B" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB3C</td><td class="li-desc">Place Buried - handhole 24x36x24</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB3C" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB4</td><td class="li-desc">Place Buried - handhole 30x48x36</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB4" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB5</td><td class="li-desc">Place Buried - locate wire - primary function</td><td class="li-uom">FT</td><td><input type="number" class="li-qty" data-code="TCMB5" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCMB8</td><td class="li-desc">Place Buried - ground rod - primary function</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCMB8" min="0" step="1" placeholder="0"></td></tr>
+        <tr><td class="li-code">TCSSMD</td><td class="li-desc">Splicing - Splice Micro Duct at Duct Access Point (DAP)</td><td class="li-uom">EA</td><td><input type="number" class="li-qty" data-code="TCSSMD" min="0" step="1" placeholder="0"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <button class="btn btn-primary" onclick="liExportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-danger" style="padding:8px 14px;" onclick="liClear()">🗑 Clear All</button>
+    <span id="li-summary" style="font-size:0.72rem; color:var(--muted); margin-left:auto;"></span>
+  </div>
+</div>
+
+<!-- ROD LOG TAB -->
+<div class="panel" id="panel-rods">
+
+  <!-- Bore Selector -->
+  <div class="bore-selector-wrap">
+    <div id="bore-selector"></div>
+  </div>
+
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card"><div class="stat-val" id="stat-rods">0</div><div class="stat-label">Rods</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-dist">0</div><div class="stat-label">Ft Bored</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-depth">—</div><div class="stat-label">Avg Depth</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-grade">—</div><div class="stat-label">Grade %</div></div>
+  </div>
+
+  <div class="add-rod-form">
+    <div style="font-family:'Rajdhani',sans-serif; font-weight:700; color:var(--sky); letter-spacing:2px; margin-bottom:8px; text-transform:uppercase;">Add Rod Entry</div>
+    <div class="form-row">
+      <div class="field-group" style="max-width:70px;">
+        <label>Rod #</label>
+        <input type="number" id="inp-rod-num" min="1" placeholder="Auto" oninput="autoCalcPitch()">
+      </div>
+      <div class="field-group" style="max-width:70px;">
+        <label>Depth ft</label>
+        <input type="number" id="inp-depth-ft" min="0" step="1" placeholder="0" oninput="autoCalcPitch()">
+      </div>
+      <div class="field-group" style="max-width:70px;">
+        <label>Depth in</label>
+        <input type="number" id="inp-depth-in" min="0" max="11" step="1" placeholder="0" oninput="autoCalcPitch()">
+      </div>
+      <div class="field-group">
+        <label>EOP Distance (ft)</label>
+        <input type="number" id="inp-eopdist" step="0.1" placeholder="Edge → bore">
+      </div>
+      <div class="field-group" style="position:relative;">
+        <label style="display:flex;align-items:center;gap:4px;">Pitch % <span id="pitch-auto-badge" style="font-size:0.5rem;background:rgba(34,197,94,0.2);color:var(--green);border:1px solid var(--green);border-radius:3px;padding:1px 4px;letter-spacing:0.5px;display:none;">AUTO</span></label>
+        <input type="number" id="inp-pitch" step="0.01" placeholder="Auto" oninput="pitchManualOverride()">
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label style="font-size:0.65rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Pipe / Conduit <span style="color:var(--muted);font-weight:400;letter-spacing:0;">(select all on this rod)</span></label>
+      <div class="pipe-select" id="inp-pipe-select" style="margin-top:6px;">
+        <label class="pipe-opt"><input type="checkbox" value="2-1.5&quot;"> <span>2 — 1.5"</span></label>
+        <label class="pipe-opt"><input type="checkbox" value="1-1.5&quot;"> <span>1 — 1.5"</span></label>
+        <label class="pipe-opt"><input type="checkbox" value="2-24way"> <span>2 — 24 Way</span></label>
+        <label class="pipe-opt"><input type="checkbox" value="1-24way"> <span>1 — 24 Way</span></label>
+        <label class="pipe-opt"><input type="checkbox" value="1-12way"> <span>1 — 12 Way</span></label>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:8px;">
+      <div class="field-group" style="flex:1;">
+        <label>Photo</label>
+        <label class="photo-upload-btn" for="inp-photo">
+          📷 Take / Upload Photo
+          <input type="file" id="inp-photo" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(this)">
+        </label>
+      </div>
+    </div>
+    <div id="photo-preview-wrap" style="display:none; margin-top:8px; position:relative;">
+      <img id="photo-preview-img" style="max-height:120px; border-radius:6px; border:1px solid var(--border); display:block;">
+      <button onclick="clearPhoto()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;line-height:1;">✕</button>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button class="btn btn-success" onclick="addRod()" style="flex:1; justify-content:center;">✓ Add Rod</button>
+      <button class="btn btn-primary" onclick="captureAndAddRod()" style="flex:1; justify-content:center;">📍 GPS + Add Rod</button>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="rod-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sta (ft)</th>
+          <th>Depth ft</th>
+          <th>Depth in</th>
+          <th>EOP Dist</th>
+          <th>Pitch %</th>
+          <th>Pipe</th>
+          <th>Photo</th>
+          <th>GPS</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rod-tbody">
+        <tr><td colspan="10" class="no-data">No rod entries yet. Fill in the form above and click Add Rod.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BOM TAB -->
+<div class="panel" id="panel-bom">
+
+  <!-- ── CONDUIT BOM ─────────────────────────────────────────────── -->
+  <div class="section-header">
+    Conduit Bill of Materials
+    <span style="font-size:0.65rem;font-weight:400;color:var(--muted);letter-spacing:0;text-transform:none;margin-left:8px;">Auto-calculated from rod log pipe selections</span>
+  </div>
+  <div id="bom-conduit-table" style="margin-bottom:24px;"></div>
+
+  <!-- ── HANDHOLES ──────────────────────────────────────────────── -->
+  <div class="section-header" style="margin-top:8px;">Handholes</div>
+  <div style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Log each handhole installed. Upload before & after photos for closeout.</div>
+
+  <div id="handhole-list"></div>
+  <button class="btn btn-primary" onclick="addStructure('handhole')" style="margin-bottom:24px;">＋ Add Handhole</button>
+
+  <!-- ── TOBY BOXES ─────────────────────────────────────────────── -->
+  <div class="section-header">Toby Boxes</div>
+  <div style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Log each Toby box installed. Upload before & after photos for closeout.</div>
+
+  <div id="tobybox-list"></div>
+  <button class="btn btn-primary" onclick="addStructure('tobybox')">＋ Add Toby Box</button>
+
+  <!-- ── EXPORT ─────────────────────────────────────────────────── -->
+  <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-success" onclick="exportBOMCSV()">⬇ Export BOM CSV</button>
+    <button class="btn btn-primary" onclick="printBOM()">🖨 Print BOM</button>
+  </div>
+</div>
+
+<!-- PROFILE TAB -->
+<div class="panel" id="panel-profile">
+  <div class="section-header">Bore Profile (Cross-Section)</div>
+  <canvas class="profile-canvas" id="profile-canvas"></canvas>
+  <div style="font-size:0.75rem; color:var(--muted); margin-bottom:16px; text-align:center;">
+    Vertical exaggeration: 5x — Updates automatically from rod depth data
+  </div>
+
+  <div class="section-header">Summary Table</div>
+  <div class="table-scroll">
+    <table class="rod-table" id="summary-table">
+      <thead>
+        <tr>
+          <th>Rod #</th>
+          <th>Station (ft)</th>
+          <th>Depth ft</th>
+          <th>Depth in</th>
+          <th>EOP Dist</th>
+          <th>Pitch %</th>
+        </tr>
+      </thead>
+      <tbody id="summary-tbody">
+        <tr><td colspan="6" class="no-data">No data yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AS-BUILT TAB -->
+<div class="panel" id="panel-asbuilt">
+  <div class="section-header">As-Built PDF Markup</div>
+
+  <div class="asbuilt-upload-zone" id="ab-upload-zone"
+    onclick="document.getElementById('ab-pdf-input').click()"
+    ondragover="event.preventDefault(); this.classList.add('drag-over')"
+    ondragleave="this.classList.remove('drag-over')"
+    ondrop="event.preventDefault(); this.classList.remove('drag-over'); loadAsBuiltFile({files: event.dataTransfer.files})">
+    <div class="ab-upload-icon">📄</div>
+    <div class="ab-upload-text">Upload a PDF or Image Print</div>
+    <div class="ab-upload-sub">Tap to browse · or drag & drop a PDF / JPG / PNG</div>
+    <input type="file" id="ab-pdf-input" accept="application/pdf,image/png,image/jpeg" style="display:none;" onchange="loadAsBuiltFile(this)">
+  </div>
+
+  <!-- Page nav (PDF multi-page) -->
+  <div class="ab-page-nav" id="ab-page-nav" style="display:none;">
+    <button onclick="abChangePage(-1)" id="ab-prev">◀ Prev</button>
+    <span id="ab-page-label">Page 1 of 1</span>
+    <button onclick="abChangePage(1)" id="ab-next">Next ▶</button>
+    <span style="margin-left:auto; font-size:0.65rem;">Markup is per-page</span>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="ab-toolbar" id="ab-toolbar" style="display:none;">
+    <div class="ab-tool-group">
+      <button class="ab-tool active" id="tool-bore" onclick="setTool('bore')" title="Draw bore path line">
+        <span class="ab-tool-icon">〰</span><span class="ab-tool-label">Bore Line</span>
+      </button>
+      <button class="ab-tool" id="tool-line" onclick="setTool('line')" title="Straight line">
+        <span class="ab-tool-icon">╱</span><span class="ab-tool-label">Line</span>
+      </button>
+      <button class="ab-tool" id="tool-arrow" onclick="setTool('arrow')" title="Arrow annotation">
+        <span class="ab-tool-icon">→</span><span class="ab-tool-label">Arrow</span>
+      </button>
+      <button class="ab-tool" id="tool-text" onclick="setTool('text')" title="Text label">
+        <span class="ab-tool-icon">T</span><span class="ab-tool-label">Label</span>
+      </button>
+      <button class="ab-tool" id="tool-erase" onclick="setTool('erase')" title="Erase last stroke">
+        <span class="ab-tool-icon">⌫</span><span class="ab-tool-label">Erase</span>
+      </button>
+    </div>
+
+    <div class="ab-tool-group">
+      <div class="ab-color-row" id="ab-color-row">
+        <button class="ab-color-swatch active" style="background:#f57c2b;" onclick="setColor(this,'#f57c2b')" title="Orange (Bore)"></button>
+        <button class="ab-color-swatch" style="background:#0071e3;" onclick="setColor(this,'#0071e3')" title="Blue"></button>
+        <button class="ab-color-swatch" style="background:#22c55e;" onclick="setColor(this,'#22c55e')" title="Green"></button>
+        <button class="ab-color-swatch" style="background:#ef4444;" onclick="setColor(this,'#ef4444')" title="Red"></button>
+        <button class="ab-color-swatch" style="background:#fff;" onclick="setColor(this,'#ffffff')" title="White"></button>
+        <button class="ab-color-swatch" style="background:#000; border:2px solid #555;" onclick="setColor(this,'#000000')" title="Black"></button>
+      </div>
+      <div class="ab-size-row">
+        <label style="font-size:0.6rem;color:var(--muted);letter-spacing:1px;">PX</label>
+        <input type="range" id="ab-size" min="1" max="18" value="4" oninput="document.getElementById('ab-size-val').textContent=this.value" style="width:70px; accent-color:var(--accent);">
+        <span id="ab-size-val" style="font-size:0.7rem;color:var(--text);min-width:18px;">4</span>
+      </div>
+    </div>
+
+    <div class="ab-tool-group">
+      <button class="ab-action-btn" onclick="abUndo()" title="Undo last stroke">↩ Undo</button>
+      <button class="ab-action-btn" onclick="abClear()" title="Clear all markup on this page">🗑 Clear</button>
+      <button class="ab-action-btn ab-action-save" onclick="abSave()" title="Flatten and save as PNG">💾 Save PNG</button>
+    </div>
+  </div>
+
+  <!-- Canvas area -->
+  <div class="ab-canvas-wrap" id="ab-canvas-wrap" style="display:none;">
+    <canvas id="ab-bg-canvas"></canvas>
+    <canvas id="ab-draw-canvas"
+      onmousedown="abPointerDown(event)" onmousemove="abPointerMove(event)" onmouseup="abPointerUp(event)" onmouseleave="abPointerUp(event)"
+      ontouchstart="abPointerDown(event)" ontouchmove="abPointerMove(event)" ontouchend="abPointerUp(event)">
+    </canvas>
+    <div id="ab-text-input-wrap" style="display:none; position:absolute; z-index:10;">
+      <input id="ab-text-input" type="text" placeholder="Type label… Enter to place">
+    </div>
+  </div>
+
+  <div id="ab-hint" style="display:none; font-size:0.7rem; color:var(--muted); margin-top:6px; text-align:center; line-height:1.8;">
+    <b style="color:var(--orange)">Bore Line</b> — drag dashed path &nbsp;|&nbsp; 
+    <b style="color:var(--sky)">Arrow / Line</b> — click & drag &nbsp;|&nbsp; 
+    <b style="color:var(--green)">Label</b> — click to place text &nbsp;|&nbsp; 
+    <b style="color:var(--red)">Erase</b> — click near a stroke
+  </div>
+</div>
+
+<!-- EXPORT TAB -->
+<div class="panel" id="panel-export">
+  <div class="section-header">Send & Export</div>
+
+  <!-- Email Section -->
+  <div class="export-email-card">
+    <div class="export-email-header">
+      <span class="export-email-icon">✉</span>
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:1px;color:var(--text);">Send Full Report</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;">Bore log + line items summary + as-built note sent as email</div>
+      </div>
+    </div>
+    <div class="field-group" style="margin-top:12px;">
+      <label>Recipient Email Address</label>
+      <input type="email" id="export-email" placeholder="e.g. inspector@aspirecomm.com" style="font-size:0.9rem;">
+    </div>
+    <div class="field-group" style="margin-top:8px;">
+      <label>CC (optional)</label>
+      <input type="email" id="export-email-cc" placeholder="e.g. office@aspirecomm.com">
+    </div>
+    <button class="btn btn-primary" onclick="sendEmailReport()" style="width:100%;justify-content:center;margin-top:12px;font-size:0.85rem;padding:12px;">
+      ✉ Open in Mail App
+    </button>
+    <div style="font-size:0.62rem;color:var(--muted);text-align:center;margin-top:6px;">Opens your device mail app with full report as body text. Attach exported files manually.</div>
+  </div>
+
+  <!-- Download Section -->
+  <div class="section-header" style="margin-top:24px;">Downloads</div>
+  <div class="export-downloads-grid">
+    <div class="export-dl-card">
+      <div class="export-dl-icon">📋</div>
+      <div class="export-dl-label">All Bores</div>
+      <div class="export-dl-sub">All bores combined — rod data, depths, pitch, GPS</div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportCSV('all')" style="flex:1;justify-content:center;padding:8px 6px;font-size:0.7rem;">CSV</button>
+        <button class="btn btn-success" onclick="printLog()" style="flex:1;justify-content:center;padding:8px 6px;font-size:0.7rem;">Print</button>
+      </div>
+    </div>
+    <div class="export-dl-card">
+      <div class="export-dl-icon">📦</div>
+      <div class="export-dl-label">Line Items</div>
+      <div class="export-dl-sub">Tillman codes, UOM, qty</div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <button class="btn btn-primary" onclick="liExportCSV()" style="flex:1;justify-content:center;padding:8px 6px;font-size:0.7rem;">CSV</button>
+      </div>
+    </div>
+    <div class="export-dl-card">
+      <div class="export-dl-icon">🗺</div>
+      <div class="export-dl-label">As-Built</div>
+      <div class="export-dl-sub">Marked-up print, current page</div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <button class="btn btn-primary" onclick="abSave()" style="flex:1;justify-content:center;padding:8px 6px;font-size:0.7rem;">Save PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-Bore Export -->
+  <div class="section-header" style="margin-top:24px;">Export by Bore</div>
+  <div id="per-bore-export-list"></div>
+
+  <div class="section-header" style="margin-top:24px;">Full Report Preview</div>
+  <div id="export-preview" style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:'JetBrains Mono',monospace; font-size:0.75rem; line-height:1.7; color:var(--text); white-space:pre-wrap; max-height:500px; overflow-y:auto;"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+function uid0() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function uid()  { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+const state = {
+  bores: [{ id: uid0(), name: 'Bore 1', rods: [], nextRodNum: 1 }],
+  activeBoreIdx: 0,
+  pendingPhoto: null
+};
+
+function activeBore() { return state.bores[state.activeBoreIdx]; }
+function getBoreRods() { return activeBore().rods; }
+
+// ─── INIT (runs after all functions defined, at bottom) ─────────────────────
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'profile') drawProfile();
+  if (tab === 'export') generatePreview();
+  if (tab === 'bom') renderBOM();
+}
+
+// ─── HEADER ──────────────────────────────────────────────────────────────────
+function updateHeader() {
+  const name = document.getElementById('proj-name').value || 'NO PROJECT';
+  const date = document.getElementById('proj-date').value || '';
+  document.getElementById('hdr-project').textContent = name.toUpperCase();
+  document.getElementById('hdr-date').textContent = date;
+}
+
+// ─── GPS ─────────────────────────────────────────────────────────────────────
+function captureGPS(callback) {
+  if (!navigator.geolocation) { callback(null, null); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => callback(pos.coords.latitude, pos.coords.longitude),
+    () => callback(null, null),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+// ─── BORE MANAGEMENT ──────────────────────────────────────────────────────────
+function addNewBore() {
+  const num = state.bores.length + 1;
+  state.bores.push({ id: uid(), name: `Bore ${num}`, rods: [], nextRodNum: 1 });
+  state.activeBoreIdx = state.bores.length - 1;
+  clearRodForm();
+  renderBoreSelector();
+  renderRodTable();
+  updateStats();
+  showToast(`Started Bore ${num}`);
+}
+
+function switchBore(idx) {
+  state.activeBoreIdx = idx;
+  clearRodForm();
+  renderBoreSelector();
+  renderRodTable();
+  updateStats();
+}
+
+function renameBore(idx) {
+  const bore = state.bores[idx];
+  const name = prompt('Rename bore:', bore.name);
+  if (name && name.trim()) {
+    bore.name = name.trim();
+    renderBoreSelector();
+    showToast('Bore renamed');
+  }
+}
+
+function deleteBore(idx) {
+  if (state.bores.length === 1) { showToast('Cannot delete the only bore'); return; }
+  if (!confirm(`Delete "${state.bores[idx].name}" and all its rods?`)) return;
+  state.bores.splice(idx, 1);
+  state.activeBoreIdx = Math.min(state.activeBoreIdx, state.bores.length - 1);
+  renderBoreSelector();
+  renderRodTable();
+  updateStats();
+  showToast('Bore deleted');
+}
+
+function renderBoreSelector() {
+  const wrap = document.getElementById('bore-selector');
+  wrap.innerHTML = state.bores.map((b, i) => `
+    <button class="bore-tab ${i === state.activeBoreIdx ? 'active' : ''}" onclick="switchBore(${i})">
+      ${b.name}
+      <span class="bore-tab-count">${b.rods.length} rods</span>
+      <span class="bore-tab-actions">
+        <span onclick="event.stopPropagation(); renameBore(${i})" title="Rename">✎</span>
+        ${state.bores.length > 1 ? `<span onclick="event.stopPropagation(); deleteBore(${i})" title="Delete" style="color:var(--red)">✕</span>` : ''}
+      </span>
+    </button>
+  `).join('') + `<button class="bore-tab bore-add-btn" onclick="addNewBore()">＋ New Bore</button>`;
+}
+
+// ─── DEPTH HELPERS ───────────────────────────────────────────────────────────
+function getDepthDecimal() {
+  const ft = parseFloat(document.getElementById('inp-depth-ft').value) || 0;
+  const inches = parseFloat(document.getElementById('inp-depth-in').value) || 0;
+  if (ft === 0 && inches === 0) return '';
+  return ft + inches / 12;
+}
+
+function autoCalcPitch() {
+  const depthNow = getDepthDecimal();
+  if (depthNow === '') return;
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const rods = activeBore().rods;
+  const sorted = [...rods].sort((a,b) => a.rodNum - b.rodNum);
+  const prev = sorted[sorted.length - 1];
+  if (!prev || prev.depth === '') {
+    document.getElementById('pitch-auto-badge').style.display = 'none';
+    return;
+  }
+  const prevDepth = parseFloat(prev.depth);
+  const rise = depthNow - prevDepth;
+  const pitch = (rise / rodLen * 100).toFixed(2);
+  document.getElementById('inp-pitch').value = pitch;
+  document.getElementById('pitch-auto-badge').style.display = 'inline';
+}
+
+let pitchOverridden = false;
+function pitchManualOverride() {
+  pitchOverridden = true;
+  document.getElementById('pitch-auto-badge').style.display = 'none';
+}
+
+// ─── ADD ROD ──────────────────────────────────────────────────────────────────
+function readForm() {
+  const ft = parseFloat(document.getElementById('inp-depth-ft').value) || 0;
+  const inches = parseFloat(document.getElementById('inp-depth-in').value) || 0;
+  const depth = (ft === 0 && inches === 0) ? '' : String((ft + inches / 12).toFixed(4));
+  return {
+    depth,
+    depthFt: ft || '',
+    depthIn: inches || '',
+    eopdist: document.getElementById('inp-eopdist').value,
+    pitch:   document.getElementById('inp-pitch').value,
+    pipe:    Array.from(document.querySelectorAll('#inp-pipe-select input:checked')).map(cb => cb.value).join(', '),
+    photo:   state.pendingPhoto || null,
+    rodNum:  parseInt(document.getElementById('inp-rod-num').value) || activeBore().nextRodNum
+  };
+}
+
+function commitRod(fields, lat, lon) {
+  const bore = activeBore();
+  const rod = { id: uid(), type: 'rod', lat, lon, ...fields };
+  bore.rods.push(rod);
+  bore.rods.sort((a,b) => a.rodNum - b.rodNum);
+  bore.nextRodNum = Math.max(...bore.rods.map(r => r.rodNum)) + 1;
+  pitchOverridden = false;
+  clearRodForm();
+  renderBoreSelector();
+  renderRodTable();
+  updateStats();
+  showToast(`Rod #${fields.rodNum} → ${bore.name}`);
+}
+
+function addRod() {
+  commitRod(readForm(), null, null);
+}
+
+function captureAndAddRod() {
+  const fields = readForm();
+  showToast('Acquiring GPS…');
+  captureGPS((lat, lon) => {
+    commitRod(fields, lat, lon);
+    if (!lat) showToast(`Rod #${fields.rodNum} added (no GPS)`);
+  });
+}
+
+function clearRodForm() {
+  document.getElementById('inp-rod-num').value = '';
+  document.getElementById('inp-depth-ft').value = '';
+  document.getElementById('inp-depth-in').value = '';
+  document.getElementById('inp-eopdist').value = '';
+  document.getElementById('inp-pitch').value = '';
+  document.getElementById('pitch-auto-badge').style.display = 'none';
+  document.querySelectorAll('#inp-pipe-select input').forEach(cb => cb.checked = false);
+  pitchOverridden = false;
+  clearPhoto();
+}
+
+function previewPhoto(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.pendingPhoto = e.target.result;
+    document.getElementById('photo-preview-img').src = e.target.result;
+    document.getElementById('photo-preview-wrap').style.display = 'block';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function clearPhoto() {
+  state.pendingPhoto = null;
+  document.getElementById('inp-photo').value = '';
+  document.getElementById('photo-preview-wrap').style.display = 'none';
+  document.getElementById('photo-preview-img').src = '';
+}
+
+function viewPhoto(src) {
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;">
+    <img src="${src}" style="max-width:100%;max-height:100vh;object-fit:contain;">
+  </body></html>`);
+}
+
+function deleteRodFromBore(boreIdx, id) {
+  const bore = state.bores[boreIdx];
+  if (!bore) return;
+  bore.rods = bore.rods.filter(r => r.id !== id);
+  renderBoreSelector();
+  renderRodTable();
+  updateStats();
+}
+
+function deleteRod(id) {
+  deleteRodFromBore(state.activeBoreIdx, id);
+}
+
+// ─── ROD TABLE ────────────────────────────────────────────────────────────────
+function renderRodTable() {
+  const tbody = document.getElementById('rod-tbody');
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const allEmpty = state.bores.every(b => b.rods.length === 0);
+  if (allEmpty) {
+    tbody.innerHTML = '<tr><td colspan="10" class="no-data">No rod entries yet. Fill in the form above and click Add Rod.</td></tr>';
+    return;
+  }
+
+  let html = '';
+  state.bores.forEach((bore, bIdx) => {
+    const isActive = bIdx === state.activeBoreIdx;
+    const totalLF = bore.rods.length * rodLen;
+    // Bore header divider
+    html += `<tr class="bore-divider">
+      <td colspan="10">
+        <span style="color:${isActive ? 'var(--orange)' : 'var(--sky)'};">
+          ${isActive ? '▶ ' : ''}${bore.name.toUpperCase()}
+        </span>
+        &nbsp;&nbsp;
+        <span class="bore-lf-highlight">TOTAL LF: ${totalLF} ft</span>
+        &nbsp;&nbsp;
+        <span style="font-size:0.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace;">${bore.rods.length} rods × ${rodLen} ft</span>
+      </td>
+    </tr>`;
+
+    if (bore.rods.length === 0) {
+      html += `<tr><td colspan="10" style="text-align:center;color:var(--muted);font-size:0.75rem;padding:10px;font-style:italic;">No rods logged for this bore</td></tr>`;
+    } else {
+      bore.rods.forEach((r, i) => {
+        const dFt = r.depthFt !== '' ? r.depthFt : (r.depth ? Math.floor(parseFloat(r.depth)) : '—');
+        const dIn = r.depthIn !== '' ? r.depthIn : (r.depth ? Math.round((parseFloat(r.depth) % 1) * 12) : '—');
+        let pitchDisplay = r.pitch ? r.pitch + '%' : '—';
+        let pitchColor = 'var(--green)';
+        if (!r.pitch && i > 0 && r.depth && bore.rods[i-1].depth) {
+          const rise = parseFloat(r.depth) - parseFloat(bore.rods[i-1].depth);
+          const p = (rise / rodLen * 100).toFixed(2);
+          pitchDisplay = p + '% ⚡';
+          pitchColor = 'var(--sky)';
+        }
+        html += `<tr style="${isActive ? '' : 'opacity:0.6;'}">
+          <td class="rod-num">${r.rodNum}</td>
+          <td>${(r.rodNum * rodLen).toFixed(0)}</td>
+          <td class="depth-fill">${dFt !== '—' ? dFt + ' ft' : '—'}</td>
+          <td style="color:var(--sky);font-family:'JetBrains Mono',monospace;">${dIn !== '—' ? dIn + '"' : '—'}</td>
+          <td style="color:var(--sky);font-family:'JetBrains Mono',monospace;">${r.eopdist || '—'}</td>
+          <td style="color:${pitchColor};font-family:'JetBrains Mono',monospace;font-size:0.78rem;">${pitchDisplay}</td>
+          <td style="font-size:0.68rem;color:var(--orange);font-family:'JetBrains Mono',monospace;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;" title="${r.pipe || ''}">${r.pipe || '<span style="color:var(--border)">—</span>'}</td>
+          <td>${r.photo ? `<img src="${r.photo}" class="photo-thumb" onclick="viewPhoto('${r.photo}')" title="Tap to view">` : '<span style="color:var(--border);font-size:0.7rem;">—</span>'}</td>
+          <td class="rod-coords">${r.lat ? r.lat.toFixed(5) + '<br>' + r.lon.toFixed(5) : '<span style="color:var(--muted);font-size:0.65rem;">No GPS</span>'}</td>
+          <td><button class="btn btn-danger" onclick="deleteRodFromBore(${bIdx},'${r.id}')">✕</button></td>
+        </tr>`;
+      });
+    }
+  });
+  tbody.innerHTML = html;
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const rods = activeBore().rods;
+  const n = rods.length;
+  document.getElementById('stat-rods').textContent = n;
+  document.getElementById('stat-dist').textContent = n * rodLen;
+  const depths = rods.filter(r => r.depth).map(r => parseFloat(r.depth));
+  document.getElementById('stat-depth').textContent = depths.length ? (depths.reduce((a,b)=>a+b,0)/depths.length).toFixed(1) : '—';
+  if (n >= 2) {
+    const sorted = [...rods].sort((a,b) => a.rodNum - b.rodNum);
+    const run = (n - 1) * rodLen;
+    const rise = (parseFloat(sorted[n-1].depth)||0) - (parseFloat(sorted[0].depth)||0);
+    const grade = run ? ((rise / run) * 100).toFixed(1) : '—';
+    document.getElementById('stat-grade').textContent = grade + '%';
+  } else {
+    document.getElementById('stat-grade').textContent = '—';
+  }
+}
+
+// ─── PROFILE DRAWING ──────────────────────────────────────────────────────────
+function drawProfile() {
+  const canvas = document.getElementById('profile-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  ctx.clearRect(0, 0, W, H);
+
+  const rods = activeBore().rods.filter(r => r.depth !== '').sort((a,b) => a.rodNum - b.rodNum);
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+
+  // BG
+  ctx.fillStyle = '#161b22';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#30363d';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 10; i++) {
+    const x = 40 + (i / 10) * (W - 60);
+    ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, H - 30); ctx.stroke();
+  }
+  for (let i = 0; i <= 5; i++) {
+    const y = 10 + (i / 5) * (H - 40);
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 10, y); ctx.stroke();
+  }
+
+  if (rods.length < 2) {
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '13px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('Add at least 2 rod depth entries to see profile', W/2, H/2);
+    return;
+  }
+
+  const depths = rods.map(r => parseFloat(r.depth));
+  const maxDepth = Math.max(...depths) || 10;
+  const stations = rods.map(r => r.rodNum * rodLen);
+  const maxStation = Math.max(...stations);
+
+  const toX = s => 40 + (s / maxStation) * (W - 60);
+  const toY = d => 20 + (d / (maxDepth * 1.2)) * (H - 60);
+
+  // Ground line
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 3]);
+  ctx.beginPath();
+  ctx.moveTo(40, 20);
+  ctx.lineTo(W - 10, 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#3fb950';
+  ctx.font = '9px JetBrains Mono';
+  ctx.textAlign = 'left';
+  ctx.fillText('GROUND', 42, 16);
+
+  // Bore path fill
+  ctx.beginPath();
+  ctx.moveTo(toX(stations[0]), toY(depths[0]));
+  for (let i = 1; i < rods.length; i++) {
+    ctx.lineTo(toX(stations[i]), toY(depths[i]));
+  }
+  ctx.lineTo(toX(stations[rods.length-1]), 20);
+  ctx.lineTo(toX(stations[0]), 20);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0,113,227,0.08)';
+  ctx.fill();
+
+  // Bore path line
+  ctx.beginPath();
+  ctx.strokeStyle = '#0071e3';
+  ctx.lineWidth = 2.5;
+  ctx.moveTo(toX(stations[0]), toY(depths[0]));
+  for (let i = 1; i < rods.length; i++) {
+    ctx.lineTo(toX(stations[i]), toY(depths[i]));
+  }
+  ctx.stroke();
+
+  // Dots
+  rods.forEach((r, i) => {
+    ctx.beginPath();
+    ctx.arc(toX(stations[i]), toY(depths[i]), 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f57c2b';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 8px JetBrains Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText(r.rodNum, toX(stations[i]), toY(depths[i]) + 3);
+  });
+
+  // Axis labels
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '9px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText('STATION (ft) →', W / 2, H - 2);
+
+  ctx.save();
+  ctx.translate(12, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('DEPTH (ft) ↓', 0, 0);
+  ctx.restore();
+
+  // Summary table
+  const tbody = document.getElementById('summary-tbody');
+  tbody.innerHTML = rods.map((r, i) => {
+    const station = (r.rodNum * rodLen).toFixed(0);
+    const dFt = r.depthFt !== '' && r.depthFt !== undefined ? r.depthFt : Math.floor(depths[i]);
+    const dIn = r.depthIn !== '' && r.depthIn !== undefined ? r.depthIn : Math.round((depths[i] % 1) * 12);
+    const calcGrade = i > 0 ? (((depths[i] - depths[i-1]) / rodLen * 100)).toFixed(2) + '%' : '—';
+    const pitchVal = r.pitch ? r.pitch + '%' : calcGrade;
+    return `<tr>
+      <td class="rod-num">${r.rodNum}</td>
+      <td>${station}</td>
+      <td class="depth-fill">${dFt} ft</td>
+      <td style="color:var(--sky)">${dIn}"</td>
+      <td style="color:var(--sky)">${r.eopdist || '—'}</td>
+      <td style="color:var(--green)">${pitchVal}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── EXPORT HELPERS ───────────────────────────────────────────────────────────
+function fmtRodRow(r, i, rods, rodLen) {
+  const sta  = (r.rodNum * rodLen).toString().padEnd(7);
+  const dFt  = (r.depthFt !== '' && r.depthFt !== undefined ? r.depthFt + 'ft' : (r.depth ? Math.floor(parseFloat(r.depth)) + 'ft' : '—')).padEnd(8);
+  const dIn  = (r.depthIn !== '' && r.depthIn !== undefined ? r.depthIn + '"'  : (r.depth ? Math.round((parseFloat(r.depth) % 1) * 12) + '"' : '—')).padEnd(8);
+  const eopd = (r.eopdist || '—').toString().padEnd(7);
+  let pit;
+  if (r.pitch) { pit = r.pitch + '%'; }
+  else if (i > 0 && r.depth && rods[i-1].depth) { pit = ((parseFloat(r.depth) - parseFloat(rods[i-1].depth)) / rodLen * 100).toFixed(2) + '%'; }
+  else { pit = '—'; }
+  return ` ${r.rodNum.toString().padEnd(4)} | ${sta} | ${dFt} | ${dIn} | ${eopd} | ${pit.padEnd(6)} | ${r.pipe || '—'}`;
+}
+
+function buildBoreText(bore, rodLen) {
+  const sorted = [...bore.rods].sort((a,b) => a.rodNum - b.rodNum);
+  const totalLF = bore.rods.length * rodLen;
+  const line = '─'.repeat(72);
+  return `
+▌ ${bore.name.toUpperCase()}
+${line}
+  *** TOTAL BORE LF: ${totalLF} ft (${bore.rods.length} rods × ${rodLen} ft/rod) ***
+${line}
+Rod# | Station | Depth ft | Depth in | EOP Dist| Pitch  | Pipe
+${line}
+${sorted.map((r,i) => fmtRodRow(r, i, sorted, rodLen)).join('\n') || '  No rod entries.'}
+${line}`;
+}
+
+function generatePreview() {
+  const proj   = document.getElementById('proj-name').value || 'Untitled';
+  const date   = document.getElementById('proj-date').value || '—';
+  const op     = document.getElementById('proj-operator').value || '—';
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const allRods = state.bores.reduce((a, b) => a + b.rods.length, 0);
+  const totalLF = allRods * rodLen;
+
+  let txt = `════════════════════════════════════════════════════════════════════════
+  ASPIRE COMMUNICATIONS — BORE LOG
+  aspirecomm.com | Everything Fiber
+════════════════════════════════════════════════════════════════════════
+Project:    ${proj}
+Date:       ${date}
+Operator:   ${op}
+Contractor: ${document.getElementById('proj-contractor').value || '—'}
+Customer:   ${document.getElementById('proj-customer').value || '—'}
+Machine:    ${document.getElementById('proj-machine').value || '—'}
+Rod Length: ${rodLen} ft
+Bores:      ${state.bores.length}
+Total LF:   ${totalLF} ft (all bores combined)
+════════════════════════════════════════════════════════════════════════
+`;
+
+  state.bores.forEach(bore => { txt += buildBoreText(bore, rodLen) + '\n'; });
+
+  txt += `
+════════════════════════════════════════════════════════════════════════
+Notes: ${document.getElementById('proj-notes').value || 'None'}
+════════════════════════════════════════════════════════════════════════`;
+
+  document.getElementById('export-preview').textContent = txt;
+  renderPerBoreExport();
+}
+
+function renderPerBoreExport() {
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const proj   = document.getElementById('proj-name').value || 'bore_log';
+  const wrap   = document.getElementById('per-bore-export-list');
+  if (!wrap) return;
+  wrap.innerHTML = state.bores.map((bore, bIdx) => {
+    const lf = bore.rods.length * rodLen;
+    return `
+    <div class="export-bore-section">
+      <div class="export-bore-header">
+        <span class="export-bore-name">${bore.name}</span>
+        <span class="bore-lf-highlight">TOTAL LF: ${lf} ft</span>
+      </div>
+      <div style="font-size:0.7rem;color:var(--muted);margin-bottom:10px;">${bore.rods.length} rods × ${rodLen} ft/rod</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportBoreCSV(${bIdx})" style="padding:7px 14px;font-size:0.72rem;">⬇ CSV — ${bore.name}</button>
+        <button class="btn btn-success" onclick="printBore(${bIdx})" style="padding:7px 14px;font-size:0.72rem;">🖨 Print — ${bore.name}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportCSV(mode) {
+  const proj   = document.getElementById('proj-name').value || 'bore_log';
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const rows   = [['Bore','Rod#','Station(ft)','Depth(ft)','Depth(in)','EOPDistance(ft)','Pitch(%)','Pipe','Latitude','Longitude']];
+
+  state.bores.forEach(bore => {
+    const sorted = [...bore.rods].sort((a,b) => a.rodNum - b.rodNum);
+    // Blank separator row per bore
+    rows.push([`--- ${bore.name} | TOTAL LF: ${bore.rods.length * rodLen} ft ---`]);
+    sorted.forEach((r, i, arr) => {
+      const dFt = r.depthFt !== '' && r.depthFt !== undefined ? r.depthFt : (r.depth ? Math.floor(parseFloat(r.depth)) : '');
+      const dIn = r.depthIn !== '' && r.depthIn !== undefined ? r.depthIn : (r.depth ? Math.round((parseFloat(r.depth) % 1) * 12) : '');
+      let pit = r.pitch;
+      if (!pit && i > 0 && r.depth && arr[i-1].depth) pit = ((parseFloat(r.depth) - parseFloat(arr[i-1].depth)) / rodLen * 100).toFixed(2);
+      rows.push([bore.name, r.rodNum, r.rodNum*rodLen, dFt, dIn, r.eopdist||'', pit||'', r.pipe||'', r.lat||'', r.lon||'']);
+    });
+  });
+
+  const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = proj.replace(/\s+/g,'_') + '_all_bores.csv';
+  a.click();
+  showToast('All-bores CSV downloaded');
+}
+
+function exportBoreCSV(boreIdx) {
+  const bore   = state.bores[boreIdx];
+  const proj   = document.getElementById('proj-name').value || 'bore_log';
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const rows   = [
+    [`${bore.name} | TOTAL LF: ${bore.rods.length * rodLen} ft`],
+    ['Rod#','Station(ft)','Depth(ft)','Depth(in)','EOPDistance(ft)','Pitch(%)','Pipe','Latitude','Longitude']
+  ];
+  const sorted = [...bore.rods].sort((a,b) => a.rodNum - b.rodNum);
+  sorted.forEach((r, i, arr) => {
+    const dFt = r.depthFt !== '' && r.depthFt !== undefined ? r.depthFt : (r.depth ? Math.floor(parseFloat(r.depth)) : '');
+    const dIn = r.depthIn !== '' && r.depthIn !== undefined ? r.depthIn : (r.depth ? Math.round((parseFloat(r.depth) % 1) * 12) : '');
+    let pit = r.pitch;
+    if (!pit && i > 0 && r.depth && arr[i-1].depth) pit = ((parseFloat(r.depth) - parseFloat(arr[i-1].depth)) / rodLen * 100).toFixed(2);
+    rows.push([r.rodNum, r.rodNum*rodLen, dFt, dIn, r.eopdist||'', pit||'', r.pipe||'', r.lat||'', r.lon||'']);
+  });
+  const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = (proj + '_' + bore.name).replace(/\s+/g,'_') + '.csv';
+  a.click();
+  showToast(`${bore.name} CSV downloaded`);
+}
+
+function printBore(boreIdx) {
+  const bore   = state.bores[boreIdx];
+  const proj   = document.getElementById('proj-name').value || 'Bore Log';
+  const date   = document.getElementById('proj-date').value || '—';
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const header = `════════════════════════════════════════════════════════════════════════
+  ASPIRE COMMUNICATIONS — BORE LOG
+  aspirecomm.com | Everything Fiber
+════════════════════════════════════════════════════════════════════════
+Project:    ${proj}
+Date:       ${date}
+Customer:   ${document.getElementById('proj-customer').value || '—'}
+Machine:    ${document.getElementById('proj-machine').value || '—'}
+Rod Length: ${rodLen} ft
+`;
+  const content = header + buildBoreText(bore, rodLen);
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>${proj} — ${bore.name}</title>
+  <style>body{font-family:monospace;font-size:12px;white-space:pre;padding:20px;color:#000;background:#fff;}</style>
+  </head><body>${content}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+function printLog() {
+  generatePreview();
+  const content = document.getElementById('export-preview').textContent;
+  const win  = window.open('', '_blank');
+  const proj = document.getElementById('proj-name').value || 'Bore Log';
+  win.document.write(`<!DOCTYPE html><html><head><title>${proj}</title>
+  <style>body{font-family:monospace;font-size:12px;white-space:pre;padding:20px;color:#000;background:#fff;}</style>
+  </head><body>${content}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+// ─── EMAIL REPORT ─────────────────────────────────────────────────────────────
+function sendEmailReport() {
+  const to  = document.getElementById('export-email').value.trim();
+  const cc  = document.getElementById('export-email-cc').value.trim();
+  if (!to) { showToast('Enter a recipient email first'); document.getElementById('export-email').focus(); return; }
+
+  generatePreview();
+  const proj     = document.getElementById('proj-name').value || 'Bore Log';
+  const date     = document.getElementById('proj-date').value || new Date().toISOString().split('T')[0];
+  const operator = document.getElementById('proj-operator').value || '—';
+  const customer = document.getElementById('proj-customer').value || '—';
+  const rodLen   = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const totalLF  = state.bores.reduce((a, b) => a + b.rods.length, 0) * rodLen;
+
+  const boreText = document.getElementById('export-preview').textContent;
+
+  const liItems = Array.from(document.querySelectorAll('.li-qty'))
+    .map(inp => ({ code: inp.dataset.code, desc: inp.closest('tr').querySelector('.li-desc').textContent.trim(), uom: inp.closest('tr').querySelector('.li-uom').textContent.trim(), qty: parseFloat(inp.value) || 0 }))
+    .filter(i => i.qty > 0);
+
+  const liText = liItems.length
+    ? 'LINE ITEMS\n' + '─'.repeat(60) + '\nCode      | UOM     | Qty  | Description\n' + '─'.repeat(60) + '\n' +
+      liItems.map(i => ` ${i.code.padEnd(9)} | ${i.uom.padEnd(7)} | ${String(i.qty).padEnd(4)} | ${i.desc}`).join('\n')
+    : 'LINE ITEMS\n  No line items entered.';
+
+  const hasAsBuilt = document.getElementById('ab-canvas-wrap').style.display !== 'none';
+  const asBuiltText = hasAsBuilt
+    ? 'AS-BUILT\n─'.repeat(60) + '\nMarkup drawn — save PNG from the As-Built tab and attach.'
+    : 'AS-BUILT\n  No as-built markup loaded.';
+
+  const subject = encodeURIComponent(`Aspire Comm — Bore Log: ${proj} | ${date} | Total LF: ${totalLF} ft`);
+  const body = encodeURIComponent(
+`════════════════════════════════════════
+  ASPIRE COMMUNICATIONS — FIELD REPORT
+  aspirecomm.com | Everything Fiber
+════════════════════════════════════════
+Project:    ${proj}
+Date:       ${date}
+Operator:   ${operator}
+Customer:   ${customer}
+Bores:      ${state.bores.length}
+Total LF:   *** ${totalLF} ft ***
+
+${boreText}
+
+════════════════════════════════════════
+
+${liText}
+
+════════════════════════════════════════
+
+${asBuiltText}
+
+════════════════════════════════════════
+Sent from Aspire Comm Bore Log`);
+
+  const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
+  window.location.href = `mailto:${to}?subject=${subject}${ccParam}&body=${body}`;
+  showToast('Opening mail app…');
+}
+
+// ─── BOM ──────────────────────────────────────────────────────────────────────
+
+// Conduit BOM: tally pipe selections from all bore rods
+function calcConduitBOM() {
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const tally = {};
+  state.bores.forEach(bore => {
+    bore.rods.forEach(r => {
+      if (!r.pipe) return;
+      r.pipe.split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
+        if (!tally[p]) tally[p] = { rods: 0, lf: 0 };
+        tally[p].rods++;
+        tally[p].lf += rodLen;
+      });
+    });
+  });
+  return tally;
+}
+
+function renderConduitBOM() {
+  const wrap = document.getElementById('bom-conduit-table');
+  const tally = calcConduitBOM();
+  const entries = Object.entries(tally);
+  if (!entries.length) {
+    wrap.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:12px;text-align:center;font-style:italic;">No pipe/conduit logged yet — add pipe selections to rods in the Rod Log tab.</div>';
+    return;
+  }
+  const totalLF = entries.reduce((s, [,v]) => s + v.lf, 0);
+  wrap.innerHTML = entries.map(([pipe, v]) => `
+    <div class="bom-conduit-row">
+      <div class="bom-conduit-name">${pipe}</div>
+      <div>
+        <div class="bom-conduit-lf">${v.lf} LF</div>
+        <div class="bom-conduit-rods">${v.rods} rod${v.rods !== 1 ? 's' : ''}</div>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="bom-conduit-row" style="border-color:var(--orange);margin-top:4px;">
+      <div class="bom-conduit-name" style="color:var(--text);">TOTAL CONDUIT</div>
+      <div>
+        <div class="bom-conduit-lf" style="color:var(--orange);">${totalLF} LF</div>
+        <div class="bom-conduit-rods">all types combined</div>
+      </div>
+    </div>`;
+}
+
+// ── Structure (Handhole / Toby Box) management ─────────────────────────────
+const bomState = {
+  handholes: [],
+  tobyboxes: []
+};
+
+const HANDHOLE_SIZES = ['13×24×18', '17×30×24', '24×36×24', '30×48×36', 'Custom'];
+const TOBY_SIZES    = ['6"', '8"', '10"', '12"', 'Custom'];
+
+function addStructure(type) {
+  const list  = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+  const label = type === 'handhole' ? 'Handhole' : 'Toby Box';
+  list.push({
+    id:         uid(),
+    type,
+    number:     list.length + 1,
+    location:   '',
+    size:       '',
+    notes:      '',
+    photoBefore: null,
+    photoAfter:  null
+  });
+  renderStructures(type);
+  showToast(`${label} #${list.length} added`);
+}
+
+function deleteStructure(type, id) {
+  if (type === 'handhole') bomState.handholes = bomState.handholes.filter(s => s.id !== id);
+  else                     bomState.tobyboxes = bomState.tobyboxes.filter(s => s.id !== id);
+  // Renumber
+  const list = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+  list.forEach((s, i) => s.number = i + 1);
+  renderStructures(type);
+}
+
+function updateStructureField(type, id, field, value) {
+  const list = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+  const item = list.find(s => s.id === id);
+  if (item) { item[field] = value; renderStructures(type); }
+}
+
+function handleStructurePhoto(type, id, slot, input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const list = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+    const item = list.find(s => s.id === id);
+    if (!item) return;
+    item[slot] = e.target.result;
+    renderStructures(type);
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function clearStructurePhoto(type, id, slot) {
+  const list = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+  const item = list.find(s => s.id === id);
+  if (item) { item[slot] = null; renderStructures(type); }
+}
+
+function renderStructures(type) {
+  const list    = type === 'handhole' ? bomState.handholes : bomState.tobyboxes;
+  const elId    = type === 'handhole' ? 'handhole-list' : 'tobybox-list';
+  const label   = type === 'handhole' ? 'Handhole' : 'Toby Box';
+  const sizes   = type === 'handhole' ? HANDHOLE_SIZES : TOBY_SIZES;
+  const wrap    = document.getElementById(elId);
+
+  if (!list.length) {
+    wrap.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;padding:10px 0;font-style:italic;">No ${label.toLowerCase()}s logged yet.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(item => {
+    const hasBefore  = !!item.photoBefore;
+    const hasAfter   = !!item.photoAfter;
+    const isClosed   = hasBefore && hasAfter;
+    const badgeClass = isClosed ? 'badge-done' : 'badge-open';
+    const badgeText  = isClosed ? '✓ Closeout Complete' : '⚠ Photos Needed';
+
+    return `
+    <div class="bom-structure-card ${isClosed ? 'closeout-complete' : ''}">
+      <div class="bom-structure-header">
+        <span class="bom-structure-num">${label} #${item.number}</span>
+        <span class="bom-closeout-badge ${badgeClass}">${badgeText}</span>
+        <button class="btn btn-danger" style="margin-left:auto;padding:4px 10px;font-size:0.68rem;" onclick="deleteStructure('${type}','${item.id}')">✕ Remove</button>
+      </div>
+
+      <div class="bom-structure-fields">
+        <div class="field-group">
+          <label>Location / Station</label>
+          <input type="text" placeholder="e.g. STA 150, corner of Main & 3rd"
+            value="${item.location}"
+            oninput="updateStructureField('${type}','${item.id}','location',this.value)">
+        </div>
+        <div class="field-group">
+          <label>Size / Model</label>
+          <select onchange="updateStructureField('${type}','${item.id}','size',this.value)">
+            <option value="">— Select —</option>
+            ${sizes.map(s => `<option value="${s}" ${item.size === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:8px;">
+        <label>Notes</label>
+        <input type="text" placeholder="Install notes, depth, obstructions..."
+          value="${item.notes}"
+          oninput="updateStructureField('${type}','${item.id}','notes',this.value)">
+      </div>
+
+      <div style="font-size:0.65rem;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Closeout Photos</div>
+      <div class="bom-photo-pair">
+
+        <!-- BEFORE -->
+        <div class="bom-photo-slot ${hasBefore ? 'has-photo' : ''}" onclick="document.getElementById('photo-${item.id}-before').click()">
+          ${hasBefore ? `
+            <img src="${item.photoBefore}" onclick="event.stopPropagation();bomViewPhoto('${item.id}','before')" title="Tap to enlarge">
+            <button class="bom-photo-clear" onclick="event.stopPropagation();clearStructurePhoto('${type}','${item.id}','photoBefore')" title="Remove">✕</button>
+          ` : `
+            <div class="bom-photo-label bom-before-label">BEFORE</div>
+            <div style="font-size:1.4rem;">📷</div>
+            <div>Tap to upload</div>
+          `}
+          <input type="file" id="photo-${item.id}-before" accept="image/*" capture="environment" style="display:none;"
+            onchange="handleStructurePhoto('${type}','${item.id}','photoBefore',this)">
+        </div>
+
+        <!-- AFTER -->
+        <div class="bom-photo-slot ${hasAfter ? 'has-photo' : ''}" onclick="document.getElementById('photo-${item.id}-after').click()">
+          ${hasAfter ? `
+            <img src="${item.photoAfter}" onclick="event.stopPropagation();bomViewPhoto('${item.id}','after')" title="Tap to enlarge">
+            <button class="bom-photo-clear" onclick="event.stopPropagation();clearStructurePhoto('${type}','${item.id}','photoAfter')" title="Remove">✕</button>
+          ` : `
+            <div class="bom-photo-label bom-after-label">AFTER</div>
+            <div style="font-size:1.4rem;">📷</div>
+            <div>Tap to upload</div>
+          `}
+          <input type="file" id="photo-${item.id}-after" accept="image/*" capture="environment" style="display:none;"
+            onchange="handleStructurePhoto('${type}','${item.id}','photoAfter',this)">
+        </div>
+
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function bomViewPhoto(id, slot) {
+  const allItems = [...bomState.handholes, ...bomState.tobyboxes];
+  const item = allItems.find(s => s.id === id);
+  if (!item) return;
+  const src = slot === 'before' ? item.photoBefore : item.photoAfter;
+  if (!src) return;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;">
+    <img src="${src}" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>`);
+}
+
+function renderBOM() {
+  renderConduitBOM();
+  renderStructures('handhole');
+  renderStructures('tobybox');
+}
+
+// ── BOM Export ───────────────────────────────────────────────────────────────
+function exportBOMCSV() {
+  const proj   = document.getElementById('proj-name').value || 'project';
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const tally  = calcConduitBOM();
+  const rows   = [];
+
+  rows.push(['=== CONDUIT BOM ===']);
+  rows.push(['Type','LF','Rods']);
+  Object.entries(tally).forEach(([pipe, v]) => rows.push([pipe, v.lf, v.rods]));
+  const totalLF = Object.values(tally).reduce((s, v) => s + v.lf, 0);
+  rows.push(['TOTAL', totalLF, '']);
+
+  rows.push([]);
+  rows.push(['=== HANDHOLES ===']);
+  rows.push(['#','Location','Size','Notes','Before Photo','After Photo','Closeout']);
+  bomState.handholes.forEach(h => rows.push([
+    h.number, h.location, h.size, h.notes,
+    h.photoBefore ? 'YES' : 'NO',
+    h.photoAfter  ? 'YES' : 'NO',
+    (h.photoBefore && h.photoAfter) ? 'COMPLETE' : 'OPEN'
+  ]));
+
+  rows.push([]);
+  rows.push(['=== TOBY BOXES ===']);
+  rows.push(['#','Location','Size','Notes','Before Photo','After Photo','Closeout']);
+  bomState.tobyboxes.forEach(t => rows.push([
+    t.number, t.location, t.size, t.notes,
+    t.photoBefore ? 'YES' : 'NO',
+    t.photoAfter  ? 'YES' : 'NO',
+    (t.photoBefore && t.photoAfter) ? 'COMPLETE' : 'OPEN'
+  ]));
+
+  const csv  = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = proj.replace(/\s+/g,'_') + '_BOM.csv';
+  a.click();
+  showToast('BOM CSV downloaded');
+}
+
+function printBOM() {
+  const proj   = document.getElementById('proj-name').value || 'Project';
+  const tally  = calcConduitBOM();
+  const rodLen = parseFloat(document.getElementById('proj-rod-len').value) || 10;
+  const totalLF = Object.values(tally).reduce((s, v) => s + v.lf, 0);
+  const line = '─'.repeat(60);
+
+  let txt = `════════════════════════════════════════════════════════════
+  ASPIRE COMMUNICATIONS — BILL OF MATERIALS
+  ${proj}
+════════════════════════════════════════════════════════════
+
+CONDUIT / PIPE
+${line}
+${ Object.entries(tally).map(([p,v]) => ` ${p.padEnd(20)} ${String(v.lf+' LF').padEnd(10)} (${v.rods} rods)`).join('\n') || '  None logged.' }
+${line}
+ ${'TOTAL'.padEnd(20)} ${totalLF} LF
+
+HANDHOLES (${bomState.handholes.length})
+${line}
+${ bomState.handholes.map(h => ` #${h.number}  ${(h.location||'—').padEnd(25)} ${(h.size||'—').padEnd(12)} Closeout: ${h.photoBefore && h.photoAfter ? 'COMPLETE' : 'OPEN'}  ${h.notes||''}`).join('\n') || '  None logged.' }
+
+TOBY BOXES (${bomState.tobyboxes.length})
+${line}
+${ bomState.tobyboxes.map(t => ` #${t.number}  ${(t.location||'—').padEnd(25)} ${(t.size||'—').padEnd(12)} Closeout: ${t.photoBefore && t.photoAfter ? 'COMPLETE' : 'OPEN'}  ${t.notes||''}`).join('\n') || '  None logged.' }
+
+════════════════════════════════════════════════════════════`;
+
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>${proj} — BOM</title>
+  <style>body{font-family:monospace;font-size:12px;white-space:pre;padding:20px;color:#000;background:#fff;}</style>
+  </head><body>${txt}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── LINE ITEMS ───────────────────────────────────────────────────────────────
+function liGetItems() {
+  return Array.from(document.querySelectorAll('.li-qty'))
+    .map(inp => ({
+      code: inp.dataset.code,
+      desc: inp.closest('tr').querySelector('.li-desc').textContent,
+      uom:  inp.closest('tr').querySelector('.li-uom').textContent,
+      qty:  parseFloat(inp.value) || 0
+    }));
+}
+
+function liUpdateSummary() {
+  const items = liGetItems().filter(i => i.qty > 0);
+  const el = document.getElementById('li-summary');
+  el.textContent = items.length ? `${items.length} item${items.length > 1 ? 's' : ''} with qty entered` : '';
+}
+
+// Attach live update to all qty inputs
+document.querySelectorAll('.li-qty').forEach(inp => {
+  inp.addEventListener('input', liUpdateSummary);
+});
+
+function liExportCSV() {
+  const proj = document.getElementById('proj-name').value || 'bore_log';
+  const rows = [['Code','Description','UOM','Qty']];
+  liGetItems().filter(i => i.qty > 0).forEach(i => {
+    rows.push([i.code, `"${i.desc.replace(/"/g, '""')}"`, i.uom, i.qty]);
+  });
+  if (rows.length === 1) { showToast('No quantities entered'); return; }
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = proj.replace(/\s+/g,'_') + '_line_items.csv';
+  a.click();
+  showToast('Line items CSV downloaded');
+}
+
+function liClear() {
+  document.querySelectorAll('.li-qty').forEach(inp => inp.value = '');
+  document.getElementById('li-summary').textContent = '';
+  showToast('Quantities cleared');
+}
+
+// ─── AS-BUILT EDITOR ─────────────────────────────────────────────────────────
+const ab = {
+  tool: 'bore',
+  color: '#f57c2b',
+  size: 4,
+  drawing: false,
+  strokes: [],        // per-page: strokes[pageIdx] = [{type,color,size,pts,text,x,y}]
+  current: null,
+  pageIdx: 0,
+  totalPages: 1,
+  pdfDoc: null,
+  pageImages: [],     // rendered page canvases (Image objects or ImageData)
+};
+
+function abGetPageStrokes() {
+  if (!ab.strokes[ab.pageIdx]) ab.strokes[ab.pageIdx] = [];
+  return ab.strokes[ab.pageIdx];
+}
+
+async function loadAsBuiltFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  const bgCanvas = document.getElementById('ab-bg-canvas');
+  const drawCanvas = document.getElementById('ab-draw-canvas');
+
+  if (file.type === 'application/pdf') {
+    // Load PDF via pdf.js CDN
+    if (!window.pdfjsLib) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    const arrBuf = await file.arrayBuffer();
+    ab.pdfDoc = await pdfjsLib.getDocument({ data: arrBuf }).promise;
+    ab.totalPages = ab.pdfDoc.numPages;
+    ab.pageIdx = 0;
+    ab.strokes = [];
+    await abRenderPdfPage();
+  } else {
+    // Image file
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      ab.totalPages = 1;
+      ab.pageIdx = 0;
+      ab.strokes = [];
+      ab.pageImages = [img];
+      const scale = Math.min(1, 1200 / img.naturalWidth);
+      const W = img.naturalWidth * scale, H = img.naturalHeight * scale;
+      bgCanvas.width = W; bgCanvas.height = H;
+      drawCanvas.width = W; drawCanvas.height = H;
+      bgCanvas.getContext('2d').drawImage(img, 0, 0, W, H);
+      abShowEditor();
+    };
+    img.src = url;
+  }
+}
+
+async function abRenderPdfPage() {
+  const bgCanvas = document.getElementById('ab-bg-canvas');
+  const drawCanvas = document.getElementById('ab-draw-canvas');
+  const page = await ab.pdfDoc.getPage(ab.pageIdx + 1);
+  const vp = page.getViewport({ scale: 1.8 });
+  bgCanvas.width = vp.width; bgCanvas.height = vp.height;
+  drawCanvas.width = vp.width; drawCanvas.height = vp.height;
+  await page.render({ canvasContext: bgCanvas.getContext('2d'), viewport: vp }).promise;
+
+  // Update page nav
+  const nav = document.getElementById('ab-page-nav');
+  nav.style.display = ab.totalPages > 1 ? 'flex' : 'none';
+  document.getElementById('ab-page-label').textContent = `Page ${ab.pageIdx + 1} of ${ab.totalPages}`;
+  document.getElementById('ab-prev').disabled = ab.pageIdx === 0;
+  document.getElementById('ab-next').disabled = ab.pageIdx === ab.totalPages - 1;
+
+  abRedrawStrokes();
+  abShowEditor();
+}
+
+async function abChangePage(delta) {
+  const next = ab.pageIdx + delta;
+  if (next < 0 || next >= ab.totalPages) return;
+  ab.pageIdx = next;
+  await abRenderPdfPage();
+}
+
+function abShowEditor() {
+  document.getElementById('ab-upload-zone').style.display = 'none';
+  document.getElementById('ab-toolbar').style.display = 'flex';
+  document.getElementById('ab-canvas-wrap').style.display = 'block';
+  document.getElementById('ab-hint').style.display = 'block';
+  // Size the wrapper to match canvas
+  const bg = document.getElementById('ab-bg-canvas');
+  const wrap = document.getElementById('ab-canvas-wrap');
+  wrap.style.height = Math.min(bg.height, window.innerHeight * 0.65) + 'px';
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+function setTool(t) {
+  ab.tool = t;
+  document.querySelectorAll('.ab-tool').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('tool-' + t);
+  if (btn) btn.classList.add('active');
+  document.getElementById('ab-draw-canvas').style.cursor = t === 'text' ? 'text' : t === 'erase' ? 'cell' : 'crosshair';
+}
+
+function setColor(btn, c) {
+  ab.color = c;
+  document.querySelectorAll('.ab-color-swatch').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Pointer events ──
+function abPointerDown(e) {
+  e.preventDefault();
+  const pos = abPos(e);
+  if (ab.tool === 'text') { abPlaceTextInput(pos); return; }
+  if (ab.tool === 'erase') { abEraseAt(pos); return; }
+  ab.drawing = true;
+  const size = parseInt(document.getElementById('ab-size').value);
+  ab.current = { type: ab.tool, color: ab.color, size, pts: [pos] };
+}
+
+function abPointerMove(e) {
+  if (!ab.drawing || !ab.current) return;
+  e.preventDefault();
+  const pos = abPos(e);
+  if (ab.tool === 'bore' || ab.tool === 'line') {
+    ab.current.pts.push(pos);
+  } else {
+    ab.current.pts = [ab.current.pts[0], pos]; // start + end for arrows
+  }
+  abRedrawStrokes();
+  abDrawStroke(document.getElementById('ab-draw-canvas').getContext('2d'), ab.current, true);
+}
+
+function abPointerUp(e) {
+  if (!ab.drawing || !ab.current) return;
+  ab.drawing = false;
+  if (ab.current.pts.length > 1) {
+    abGetPageStrokes().push(ab.current);
+  }
+  ab.current = null;
+  abRedrawStrokes();
+}
+
+function abPos(e) {
+  const canvas = document.getElementById('ab-draw-canvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const src = e.touches ? e.touches[0] : e;
+  return {
+    x: (src.clientX - rect.left) * scaleX,
+    y: (src.clientY - rect.top) * scaleY
+  };
+}
+
+// ── Drawing ──
+function abRedrawStrokes() {
+  const canvas = document.getElementById('ab-draw-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  abGetPageStrokes().forEach(s => {
+    if (s.type === 'text') abDrawText(ctx, s);
+    else abDrawStroke(ctx, s, false);
+  });
+}
+
+function abDrawStroke(ctx, s, live) {
+  if (!s.pts || s.pts.length < 2) return;
+  const p0 = s.pts[0], pN = s.pts[s.pts.length - 1];
+  ctx.save();
+  ctx.strokeStyle = s.color;
+  ctx.fillStyle = s.color;
+  ctx.lineWidth = s.size;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (s.type === 'bore') {
+    // Dashed thick line for bore path
+    ctx.setLineDash([s.size * 3, s.size * 2]);
+    ctx.lineWidth = s.size * 1.5;
+    ctx.beginPath();
+    ctx.moveTo(s.pts[0].x, s.pts[0].y);
+    s.pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Endpoints
+    [s.pts[0], pN].forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, s.size * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (s.type === 'line') {
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(pN.x, pN.y);
+    ctx.stroke();
+  } else if (s.type === 'arrow') {
+    abDrawArrow(ctx, p0, pN, s.size);
+  }
+  ctx.restore();
+}
+
+function abDrawArrow(ctx, from, to, size) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const headLen = Math.max(12, size * 4);
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(to.x, to.y);
+  ctx.lineTo(to.x - headLen * Math.cos(angle - 0.4), to.y - headLen * Math.sin(angle - 0.4));
+  ctx.lineTo(to.x - headLen * Math.cos(angle + 0.4), to.y - headLen * Math.sin(angle + 0.4));
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ── Text label ──
+function abPlaceTextInput(pos) {
+  const wrap = document.getElementById('ab-text-input-wrap');
+  const inp = document.getElementById('ab-text-input');
+  const canvas = document.getElementById('ab-draw-canvas');
+  const rect = canvas.getBoundingClientRect();
+  const dispX = pos.x * (rect.width / canvas.width);
+  const dispY = pos.y * (rect.height / canvas.height);
+  wrap.style.display = 'block';
+  wrap.style.left = dispX + 'px';
+  wrap.style.top = (dispY - 16) + 'px';
+  inp.style.color = ab.color;
+  inp.value = '';
+  inp.focus();
+  inp._pos = pos;
+}
+
+document.getElementById('ab-text-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim()) {
+    const size = parseInt(document.getElementById('ab-size').value);
+    abGetPageStrokes().push({
+      type: 'text', color: ab.color, size,
+      pts: [this._pos, this._pos],
+      text: this.value.trim()
+    });
+    document.getElementById('ab-text-input-wrap').style.display = 'none';
+    abRedrawStrokes();
+    // Draw text directly
+    const ctx = document.getElementById('ab-draw-canvas').getContext('2d');
+    abGetPageStrokes().forEach(s => {
+      if (s.type === 'text') abDrawText(ctx, s);
+    });
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('ab-text-input-wrap').style.display = 'none';
+  }
+});
+
+function abDrawText(ctx, s) {
+  ctx.save();
+  ctx.font = `bold ${Math.max(12, s.size * 3)}px JetBrains Mono, monospace`;
+  ctx.fillStyle = s.color;
+  ctx.fillText(s.text, s.pts[0].x, s.pts[0].y);
+  ctx.restore();
+}
+
+// ── Erase ──
+function abEraseAt(pos) {
+  const strokes = abGetPageStrokes();
+  const thresh = 14;
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    const s = strokes[i];
+    for (const p of s.pts) {
+      const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+      if (d < thresh + s.size) {
+        strokes.splice(i, 1);
+        abRedrawStrokes();
+        showToast('Stroke erased');
+        return;
+      }
+    }
+  }
+}
+
+// ── Undo / Clear / Save ──
+function abUndo() {
+  const strokes = abGetPageStrokes();
+  if (strokes.length) { strokes.pop(); abRedrawStrokes(); showToast('Undone'); }
+}
+
+function abClear() {
+  ab.strokes[ab.pageIdx] = [];
+  abRedrawStrokes();
+  showToast('Markup cleared');
+}
+
+function abSave() {
+  const bg = document.getElementById('ab-bg-canvas');
+  const draw = document.getElementById('ab-draw-canvas');
+  const out = document.createElement('canvas');
+  out.width = bg.width; out.height = bg.height;
+  const ctx = out.getContext('2d');
+  ctx.drawImage(bg, 0, 0);
+  ctx.drawImage(draw, 0, 0);
+  // Also render text strokes onto output
+  abGetPageStrokes().filter(s => s.type === 'text').forEach(s => abDrawText(ctx, s));
+  const proj = document.getElementById('proj-name').value || 'asbuilt';
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/png');
+  a.download = proj.replace(/\s+/g,'_') + `_asbuilt_p${ab.pageIdx+1}.png`;
+  a.click();
+  showToast('Saved as PNG');
+}
+
+// ─── INITIAL RENDER ───────────────────────────────────────────────────────────
+document.getElementById('proj-date').value = new Date().toISOString().split('T')[0];
+updateHeader();
+renderBoreSelector();
+renderRodTable();
+updateStats();
+renderBOM();
+</script>
+</body>
+</html>
